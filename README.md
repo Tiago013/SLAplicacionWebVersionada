@@ -7,7 +7,8 @@
 
 Gestor de documentos con **historial de versiones**, hecho con **ASP.NET Core MVC (.NET 10)**. Cada vez que guardas un documento se crea una versión nueva con su autor, fecha y comentario, igual que un commit. Puedes comparar dos versiones línea a línea y restaurar cualquiera de ellas sin perder el historial.
 
-> **Demo en línea:** _pendiente de desplegar en Render; ver [Despliegue](#despliegue)._ Entra con el botón **«Probar con la cuenta demo»**, sin registrarte.
+> **Demo en línea: [aplicacion-web-versionada.onrender.com](https://aplicacion-web-versionada.onrender.com)**. Entra con el botón **«Probar con la cuenta demo»**, sin registrarte.
+> Está en el plan gratuito de Render: si nadie la ha usado en un rato, la primera carga tarda alrededor de un minuto mientras el servidor arranca.
 >
 > **Versión actual:** `v1.0.0`. Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md).
 
@@ -156,7 +157,7 @@ dotnet ef migrations add <Nombre> --project AplicacionWebVersionada --output-dir
 
 ## Despliegue
 
-La aplicación está preparada para [Render](https://render.com) con el blueprint [`render.yaml`](render.yaml):
+La aplicación está desplegada en [Render](https://render.com) en [aplicacion-web-versionada.onrender.com](https://aplicacion-web-versionada.onrender.com), con el blueprint [`render.yaml`](render.yaml). Para desplegar tu propia copia:
 
 1. Crea una cuenta en Render y conecta tu GitHub.
 2. **New → Blueprint** y elige este repositorio. Render construye el `Dockerfile` y crea el servicio web con el plan gratuito.
