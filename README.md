@@ -2,7 +2,7 @@
 
 Gestor de documentos con **historial de versiones**, hecho con **ASP.NET Core MVC (.NET 10)**. Cada vez que guardas un documento se crea una versión nueva con su autor, fecha y comentario, igual que un commit. Puedes comparar dos versiones línea a línea y restaurar cualquiera de ellas sin perder el historial.
 
-> **Estado:** en desarrollo (`v0.2.0`). Consulta la [hoja de ruta](#hoja-de-ruta).
+> **Estado:** en desarrollo (`v0.3.0`). Consulta la [hoja de ruta](#hoja-de-ruta).
 
 ## Funcionalidades
 
@@ -22,6 +22,7 @@ Gestor de documentos con **historial de versiones**, hecho con **ASP.NET Core MV
 | Datos | Entity Framework Core 10, SQLite, migraciones |
 | Seguridad | ASP.NET Core Identity, roles, protección CSRF en todos los formularios |
 | Frontend | Vistas Razor, Bootstrap 5, validación en cliente y servidor |
+| Pruebas | xUnit v3, `WebApplicationFactory`, SQLite en memoria, `FakeTimeProvider`, Microsoft.Testing.Platform |
 | Calidad | Analizadores de .NET, `.editorconfig`, avisos tratados como errores, logging estructurado |
 
 ## Arquitectura
@@ -35,6 +36,10 @@ AplicacionWebVersionada/
 ├── ViewModels/    Modelos de los formularios y de las vistas, con sus validaciones
 ├── Views/         Vistas Razor
 └── Program.cs     Registro de servicios y pipeline HTTP
+
+AplicacionWebVersionada.Tests/
+├── Unitarias/     Comparador de textos y servicio de documentos (SQLite en memoria)
+└── Integracion/   La aplicación completa sobre HTTP con WebApplicationFactory
 ```
 
 Decisiones de diseño destacadas:
@@ -68,6 +73,24 @@ dotnet user-secrets set "AdminInicial:Password" "<una contraseña segura>"
 
 Al arrancar, la aplicación crea esa cuenta, o la promueve si ya existe, con el rol `Admin`. En producción se usan las variables de entorno `AdminInicial__Email` y `AdminInicial__Password`.
 
+## Pruebas
+
+```bash
+dotnet test
+```
+
+Hay 46 pruebas:
+
+- **Unitarias del comparador:** casos límite (textos vacíos, finales de línea, numeración) y una propiedad general: el resultado reconstruye exactamente los dos textos.
+- **Del servicio de documentos:** contra SQLite en memoria (no el proveedor *InMemory*), para cubrir de verdad el índice único, `LIKE` y las relaciones. Cubren los permisos entre usuarios, la concurrencia optimista (incluido el guardado simultáneo), la restauración y el borrado en cascada. El reloj se controla con `FakeTimeProvider`.
+- **De integración:** levantan la aplicación completa y la usan como un navegador. Cubren la redirección al login, el 404 para documentos ajenos en todas las rutas, el rechazo de POST sin token CSRF, la protección contra *open redirect* en el login, la validación de formularios y el flujo completo crear → editar → comparar → restaurar.
+
+Cobertura de líneas: **100 % en `Services/`** y 81 % en total (sin contar migraciones):
+
+```bash
+dotnet test -- --coverage --coverage-output-format cobertura --coverage-output cobertura.xml
+```
+
 ### Migraciones
 
 ```bash
@@ -81,7 +104,7 @@ dotnet ef migrations add <Nombre> --project AplicacionWebVersionada --output-dir
 
 - [x] **Fase 0:** limpieza de la plantilla, migración a .NET 10, reglas de estilo y README
 - [x] **Fase 1:** documentos con historial de versiones, comparación y restauración, autenticación con Identity
-- [ ] **Fase 2:** pruebas unitarias y de integración con xUnit
+- [x] **Fase 2:** pruebas unitarias y de integración con xUnit
 - [ ] **Fase 3:** versionado semántico, CHANGELOG y CI/CD con GitHub Actions
 - [ ] **Fase 4:** Docker, despliegue y demo en línea
 

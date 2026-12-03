@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
 
     <!-- Versión de la aplicación (SemVer). Se actualiza en cada release. -->
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
 
     <!-- Calidad: los avisos del compilador y de los analizadores rompen el build. -->
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
