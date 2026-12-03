@@ -1,0 +1,19 @@
+# Ejecución local con Docker:  docker compose up --build   →  http://localhost:8080
+services:
+  app:
+    build: .
+    image: aplicacion-web-versionada:local
+    ports:
+      - "8080:8080"
+    environment:
+      # Botón "Probar con la cuenta demo" y documentos de ejemplo.
+      Demo__Habilitada: "true"
+      # Administrador inicial opcional: define ADMIN_EMAIL y ADMIN_PASSWORD en un archivo .env (no se sube al repositorio).
+      AdminInicial__Email: ${ADMIN_EMAIL:-}
+      AdminInicial__Password: ${ADMIN_PASSWORD:-}
+    volumes:
+      - datos:/app/data
+    restart: unless-stopped
+
+volumes:
+  datos:
