@@ -25,8 +25,14 @@ builder.Services
     .AddErrorDescriber<IdentityErroresEspanol>()
     .AddDefaultTokenProviders();
 
+// Todas las cookies llevan la marca Secure cuando la petición llega por HTTPS (también detrás del proxy,
+// gracias a X-Forwarded-Proto). En local con HTTP se siguen enviando sin ella para poder desarrollar.
+builder.Services.AddAntiforgery(opciones => opciones.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest);
+builder.Services.Configure<CookieTempDataProviderOptions>(opciones => opciones.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest);
+
 builder.Services.ConfigureApplicationCookie(opciones =>
 {
+    opciones.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
     opciones.LoginPath = "/Cuenta/Login";
     opciones.LogoutPath = "/Cuenta/Logout";
     opciones.AccessDeniedPath = "/Cuenta/AccesoDenegado";

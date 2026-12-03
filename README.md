@@ -116,11 +116,11 @@ Al arrancar, la aplicación crea esa cuenta, o la promueve si ya existe, con el 
 dotnet test
 ```
 
-Hay 54 pruebas:
+Hay 56 pruebas:
 
 - **Unitarias del comparador:** casos límite (textos vacíos, finales de línea, numeración) y una propiedad general: el resultado reconstruye exactamente los dos textos.
 - **Del servicio de documentos:** contra SQLite en memoria (no el proveedor *InMemory*), para cubrir de verdad el índice único, `LIKE` y las relaciones. Cubren los permisos entre usuarios, la concurrencia optimista (incluido el guardado simultáneo), la restauración y el borrado en cascada. El reloj se controla con `FakeTimeProvider`.
-- **De integración:** levantan la aplicación completa y la usan como un navegador. Cubren la redirección al login, el 404 para documentos ajenos en todas las rutas, el rechazo de POST sin token CSRF, la protección contra *open redirect* en el login, la validación de formularios, el flujo completo crear → editar → comparar → restaurar, el modo demo y `/salud`.
+- **De integración:** levantan la aplicación completa y la usan como un navegador. Cubren la redirección al login, el 404 para documentos ajenos en todas las rutas, el rechazo de POST sin token CSRF, la protección contra *open redirect* en el login, la validación de formularios, el flujo completo crear → editar → comparar → restaurar, el modo demo, `/salud` y que todas las cookies lleven la marca `Secure` sobre HTTPS.
 
 Cobertura de líneas: **100 % en `Services/`** y 87 % en total (sin contar migraciones):
 

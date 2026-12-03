@@ -33,8 +33,13 @@ public class AplicacionFactory : WebApplicationFactory<Program>
     protected virtual IEnumerable<(string Clave, string Valor)> ConfiguracionExtra => [];
 
     /// <summary>Cliente HTTP con cookies y sin seguir redirecciones, para poder comprobarlas.</summary>
-    public ClienteNavegador CrearNavegador() =>
-        new(CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }));
+    /// <param name="https">Si es <see langword="true"/>, las peticiones llegan como HTTPS.</param>
+    public ClienteNavegador CrearNavegador(bool https = false) =>
+        new(CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false,
+            BaseAddress = new Uri(https ? "https://localhost" : "http://localhost"),
+        }));
 
     protected override void Dispose(bool disposing)
     {

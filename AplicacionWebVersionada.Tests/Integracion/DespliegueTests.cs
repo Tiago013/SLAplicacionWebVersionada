@@ -79,3 +79,45 @@ public class DemoTests(DemoAplicacionFactory factory) : IClassFixture<DemoAplica
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(listado, ">Plan de estudio semanal<"));
     }
 }
+
+/// <summary>Las cookies llevan la marca Secure cuando la petición llega por HTTPS.</summary>
+public class CookiesTests(AplicacionFactory factory) : IClassFixture<AplicacionFactory>
+{
+    private static IEnumerable<string> Cookies(HttpResponseMessage respuesta, string prefijo) =>
+        respuesta.Headers.TryGetValues("Set-Cookie", out var valores)
+            ? valores.Where(v => v.StartsWith(prefijo, StringComparison.Ordinal))
+            : [];
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task TodasLasCookies_SonSecureSoloSobreHttps(bool https)
+    {
+        using var navegador = factory.CrearNavegador(https);
+
+        using var login = await navegador.GetAsync("/Cuenta/Login");
+        var antifalsificacion = Assert.Single(Cookies(login, ".AspNetCore.Antiforgery."));
+
+        await navegador.RegistrarAsync($"{Guid.NewGuid():N}@prueba.test");
+        using var creacion = await navegador.EnviarFormularioAsync("/Documentos/Crear", "/Documentos/Crear", new()
+        {
+            ["Titulo"] = "Doc",
+            ["Contenido"] = "texto",
+        });
+        var tempData = Assert.Single(Cookies(creacion, ".AspNetCore.Mvc.CookieTempDataProvider="));
+
+        using var registro = factory.CrearNavegador(https);
+        using var alta = await registro.EnviarFormularioAsync("/Cuenta/Registro", "/Cuenta/Registro", new()
+        {
+            ["Email"] = $"{Guid.NewGuid():N}@prueba.test",
+            ["Password"] = ClienteNavegador.PasswordPrueba,
+            ["ConfirmarPassword"] = ClienteNavegador.PasswordPrueba,
+        });
+        var sesion = Assert.Single(Cookies(alta, ".AspNetCore.Identity.Application="));
+
+        foreach (var cookie in new[] { antifalsificacion, tempData, sesion })
+        {
+            Assert.Equal(https, cookie.Contains("; secure", StringComparison.OrdinalIgnoreCase));
+        }
+    }
+}
