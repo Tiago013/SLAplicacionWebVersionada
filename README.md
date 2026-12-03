@@ -1,8 +1,12 @@
 # Aplicación Web Versionada
 
+[![CI](https://github.com/Tiago013/SLAplicacionWebVersionada/actions/workflows/ci.yml/badge.svg)](https://github.com/Tiago013/SLAplicacionWebVersionada/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Tiago013/SLAplicacionWebVersionada?label=release)](https://github.com/Tiago013/SLAplicacionWebVersionada/releases)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
+
 Gestor de documentos con **historial de versiones**, hecho con **ASP.NET Core MVC (.NET 10)**. Cada vez que guardas un documento se crea una versión nueva con su autor, fecha y comentario, igual que un commit. Puedes comparar dos versiones línea a línea y restaurar cualquiera de ellas sin perder el historial.
 
-> **Estado:** en desarrollo (`v0.3.0`). Consulta la [hoja de ruta](#hoja-de-ruta).
+> **Estado:** en desarrollo (`v0.4.0`). Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md). Consulta la [hoja de ruta](#hoja-de-ruta).
 
 ## Funcionalidades
 
@@ -24,6 +28,7 @@ Gestor de documentos con **historial de versiones**, hecho con **ASP.NET Core MV
 | Frontend | Vistas Razor, Bootstrap 5, validación en cliente y servidor |
 | Pruebas | xUnit v3, `WebApplicationFactory`, SQLite en memoria, `FakeTimeProvider`, Microsoft.Testing.Platform |
 | Calidad | Analizadores de .NET, `.editorconfig`, avisos tratados como errores, logging estructurado |
+| CI/CD | GitHub Actions, releases automáticas por etiqueta, Dependabot, dependencias bloqueadas con `packages.lock.json` |
 
 ## Arquitectura
 
@@ -91,6 +96,24 @@ Cobertura de líneas: **100 % en `Services/`** y 81 % en total (sin contar migra
 dotnet test -- --coverage --coverage-output-format cobertura --coverage-output cobertura.xml
 ```
 
+## Flujo de trabajo y versionado
+
+- **Ramas:** `master` está protegida y cada cambio entra mediante un pull request desde una rama `feat/*`, `fix/*`, `test/*`, `docs/*`…
+- **Commits:** siguen [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/) (`feat:`, `fix:`, `test:`, `docs:`, `build:`, `ci:`).
+- **Integración continua** ([ci.yml](.github/workflows/ci.yml)): en cada push y PR se comprueba el formato, se compila con los avisos como errores y se ejecutan las pruebas. El CI falla si la cobertura de `Services/` baja del 90 %.
+- **Versionado semántico:** la versión vive en `<Version>` del `.csproj`, se muestra en el pie de página y cada versión se documenta en el [CHANGELOG](CHANGELOG.md).
+- **Releases** ([release.yml](.github/workflows/release.yml)): al subir una etiqueta `vX.Y.Z`, el workflow comprueba que coincida con la versión del proyecto, ejecuta las pruebas y publica la release con las notas del CHANGELOG y la aplicación compilada.
+
+Para publicar una versión nueva:
+
+```bash
+# 1. Sube <Version> en el .csproj y mueve «Sin publicar» a una sección nueva del CHANGELOG (en un PR).
+# 2. Con el PR fusionado en master:
+git switch master && git pull
+git tag -a v0.4.0 -m "v0.4.0"
+git push origin v0.4.0
+```
+
 ### Migraciones
 
 ```bash
@@ -105,7 +128,7 @@ dotnet ef migrations add <Nombre> --project AplicacionWebVersionada --output-dir
 - [x] **Fase 0:** limpieza de la plantilla, migración a .NET 10, reglas de estilo y README
 - [x] **Fase 1:** documentos con historial de versiones, comparación y restauración, autenticación con Identity
 - [x] **Fase 2:** pruebas unitarias y de integración con xUnit
-- [ ] **Fase 3:** versionado semántico, CHANGELOG y CI/CD con GitHub Actions
+- [x] **Fase 3:** versionado semántico, CHANGELOG y CI/CD con GitHub Actions
 - [ ] **Fase 4:** Docker, despliegue y demo en línea
 
 ## Autor
