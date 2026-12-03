@@ -9,15 +9,21 @@ import collections
 import sys
 import xml.etree.ElementTree as ET
 
-PROYECTO = "AplicacionWebVersionada/"
+PROYECTO = "AplicacionWebVersionada"
 
 
 def carpeta(ruta: str) -> str | None:
-    ruta = ruta.replace("\\", "/")
-    if PROYECTO not in ruta or "/Migrations/" in ruta or "/obj/" in ruta:
+    """Carpeta de primer nivel del proyecto a la que pertenece el archivo, o None si se excluye.
+
+    Se comparan segmentos completos de la ruta: en GitHub Actions el repositorio se clona en
+    /home/runner/work/SLAplicacionWebVersionada/..., que contiene "AplicacionWebVersionada" como texto.
+    """
+    partes = ruta.replace("\\", "/").split("/")
+    if PROYECTO not in partes or "Migrations" in partes or "obj" in partes:
         return None
-    relativa = ruta.split(PROYECTO, 1)[1]
-    return relativa.split("/", 1)[0] if "/" in relativa else "(raíz)"
+    ultimo = len(partes) - 1 - partes[::-1].index(PROYECTO)  # última aparición de la carpeta del proyecto
+    relativa = partes[ultimo + 1:]
+    return relativa[0] if len(relativa) > 1 else "(raíz)"
 
 
 def main() -> int:
