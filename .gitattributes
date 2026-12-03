@@ -3,6 +3,10 @@
 ###############################################################################
 * text=auto
 
+# Código C#: siempre CRLF al descargar, en cualquier sistema operativo, como exige .editorconfig.
+# Sin esto, en el CI de Linux los archivos llegan con LF y dotnet format falla.
+*.cs text eol=crlf
+
 ###############################################################################
 # Set default behavior for command prompt diff.
 #
