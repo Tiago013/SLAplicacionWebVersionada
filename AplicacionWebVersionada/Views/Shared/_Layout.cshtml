@@ -53,7 +53,7 @@
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; @DateTime.Now.Year - Aplicación Web Versionada - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidad</a>
+            &copy; @DateTime.Now.Year - Aplicación Web Versionada <span class="badge text-bg-light border" title="Versión de la aplicación">v@(AplicacionWebVersionada.Infraestructura.VersionAplicacion.Actual)</span> - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidad</a>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

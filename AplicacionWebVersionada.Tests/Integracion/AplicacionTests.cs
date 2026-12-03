@@ -21,6 +21,7 @@ public class AplicacionTests(AplicacionFactory factory) : IClassFixture<Aplicaci
 
         Assert.Contains("<html lang=\"es\">", html, StringComparison.Ordinal);
         Assert.Contains("Aplicación Web Versionada", html, StringComparison.Ordinal);
+        Assert.Contains($"v{Infraestructura.VersionAplicacion.Actual}</span>", html, StringComparison.Ordinal);
     }
 
     [Fact]
