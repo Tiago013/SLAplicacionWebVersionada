@@ -8,7 +8,7 @@ namespace AplicacionWebVersionada.Tests.Integracion;
 /// Arranca la aplicación completa en memoria con una base SQLite en memoria propia.
 /// La conexión "ancla" mantiene viva la base mientras dure la fábrica.
 /// </summary>
-public sealed class AplicacionFactory : WebApplicationFactory<Program>
+public class AplicacionFactory : WebApplicationFactory<Program>
 {
     private readonly string _cadenaConexion = $"Data Source=file:pruebas-{Guid.NewGuid():N}?mode=memory&cache=shared";
     private readonly SqliteConnection _ancla;
@@ -23,7 +23,14 @@ public sealed class AplicacionFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:DefaultConnection", _cadenaConexion);
+        foreach (var (clave, valor) in ConfiguracionExtra)
+        {
+            builder.UseSetting(clave, valor);
+        }
     }
+
+    /// <summary>Configuración adicional para variantes de la aplicación (por ejemplo, con el modo demo).</summary>
+    protected virtual IEnumerable<(string Clave, string Valor)> ConfiguracionExtra => [];
 
     /// <summary>Cliente HTTP con cookies y sin seguir redirecciones, para poder comprobarlas.</summary>
     public ClienteNavegador CrearNavegador() =>
@@ -37,4 +44,10 @@ public sealed class AplicacionFactory : WebApplicationFactory<Program>
             _ancla.Dispose();
         }
     }
+}
+
+/// <summary>La aplicación con el modo demo activado.</summary>
+public sealed class DemoAplicacionFactory : AplicacionFactory
+{
+    protected override IEnumerable<(string Clave, string Valor)> ConfiguracionExtra => [("Demo:Habilitada", "true")];
 }
