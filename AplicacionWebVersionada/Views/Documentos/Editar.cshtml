@@ -1,0 +1,15 @@
+@model DocumentoFormularioViewModel
+@{
+    ViewData["Title"] = "Editar documento";
+}
+<h1 class="h3 mb-1">@ViewData["Title"]</h1>
+<p class="text-muted">Editando a partir de la versión @Model.VersionBase. Al guardar se crea la versión @(Model.VersionBase + 1).</p>
+<form asp-action="Editar" asp-route-id="@Model.Id" method="post">
+    <partial name="_Formulario" model="Model" />
+    <button type="submit" class="btn btn-primary">Guardar versión</button>
+    <a asp-action="Detalles" asp-route-id="@Model.Id" class="btn btn-link">Cancelar</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

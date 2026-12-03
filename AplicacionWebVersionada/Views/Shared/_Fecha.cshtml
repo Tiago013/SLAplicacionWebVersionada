@@ -1,0 +1,3 @@
+@model DateTime
+@* Fecha en UTC; site.js la convierte a la hora local del navegador. *@
+<time datetime="@Model.ToString("o")" data-fecha-local>@Model.ToString("dd/MM/yyyy HH:mm") UTC</time>

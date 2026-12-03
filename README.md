@@ -1,20 +1,52 @@
 # Aplicación Web Versionada
 
-Aplicación web con **ASP.NET Core MVC (.NET 10)** que sirve como proyecto de portafolio para practicar un flujo de trabajo profesional: control de versiones con Git, versionado semántico, pruebas automatizadas e integración continua.
+Gestor de documentos con **historial de versiones**, hecho con **ASP.NET Core MVC (.NET 10)**. Cada vez que guardas un documento se crea una versión nueva con su autor, fecha y comentario, igual que un commit. Puedes comparar dos versiones línea a línea y restaurar cualquiera de ellas sin perder el historial.
 
-> **Estado:** en desarrollo (`v0.1.0`). Por ahora la aplicación tiene la estructura base (inicio, privacidad y página de error). La funcionalidad propia se añadirá según la [hoja de ruta](#hoja-de-ruta).
+> **Estado:** en desarrollo (`v0.2.0`). Consulta la [hoja de ruta](#hoja-de-ruta).
+
+## Funcionalidades
+
+- **Cuentas de usuario** con ASP.NET Core Identity: registro, inicio de sesión, bloqueo tras 5 intentos fallidos y rol de administrador.
+- **Documentos privados:** cada usuario ve solo los suyos; un administrador ve todos.
+- **Historial de versiones:** cada guardado crea una versión inmutable con autor, fecha y comentario opcional.
+- **Comparación de versiones** línea a línea, al estilo de `git diff`, con un algoritmo propio basado en la subsecuencia común más larga (LCS).
+- **Restauración segura:** restaurar una versión crea una versión nueva, sin reescribir el historial (como `git revert`).
+- **Detección de ediciones simultáneas:** si alguien guarda mientras editas, no se pisan los cambios; se avisa al usuario.
+- **Búsqueda** de documentos por título.
 
 ## Tecnologías
 
-- C# / .NET 10 (LTS)
-- ASP.NET Core MVC con vistas Razor
-- Bootstrap 5
+| Área | Herramientas |
+|---|---|
+| Backend | C# 14, .NET 10 (LTS), ASP.NET Core MVC |
+| Datos | Entity Framework Core 10, SQLite, migraciones |
+| Seguridad | ASP.NET Core Identity, roles, protección CSRF en todos los formularios |
+| Frontend | Vistas Razor, Bootstrap 5, validación en cliente y servidor |
+| Calidad | Analizadores de .NET, `.editorconfig`, avisos tratados como errores, logging estructurado |
 
-## Requisitos
+## Arquitectura
 
-- [SDK de .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0)
+```
+AplicacionWebVersionada/
+├── Controllers/   Controladores MVC finos: validan la entrada y delegan en los servicios
+├── Services/      Lógica de negocio: documentos, versiones, permisos y comparador de textos
+├── Data/          DbContext de EF Core, migraciones, inicialización y textos de Identity
+├── Models/        Entidades del dominio (Documento, VersionDocumento)
+├── ViewModels/    Modelos de los formularios y de las vistas, con sus validaciones
+├── Views/         Vistas Razor
+└── Program.cs     Registro de servicios y pipeline HTTP
+```
+
+Decisiones de diseño destacadas:
+
+- **Permisos en el servicio, no en el controlador.** Todas las consultas pasan por un filtro de documentos visibles. Si un usuario pide un documento ajeno, recibe un 404, para no revelar que existe.
+- **Concurrencia optimista** con el número de versión: el formulario envía la versión de partida y el servicio rechaza el guardado si ya cambió. Un índice único `(DocumentoId, Numero)` cubre los guardados simultáneos exactos.
+- **`TimeProvider` inyectado** para poder fijar la fecha en las pruebas.
+- **Logging de alto rendimiento** con `[LoggerMessage]`, generado en compilación.
 
 ## Cómo ejecutarlo
+
+Requisitos: [SDK de .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```bash
 git clone https://github.com/Tiago013/SLAplicacionWebVersionada.git
@@ -22,31 +54,33 @@ cd SLAplicacionWebVersionada
 dotnet run --project AplicacionWebVersionada
 ```
 
-La aplicación queda disponible en `http://localhost:5051` (perfil `http`) o en `https://localhost:7026` (perfil `https`, con `dotnet run --project AplicacionWebVersionada --launch-profile https`).
+Abre `http://localhost:5051` y crea una cuenta. La base de datos SQLite (`app.db`) se crea y migra sola al arrancar.
+
+### Crear un administrador (opcional)
+
+El administrador inicial se configura con *user secrets*, para que la contraseña nunca quede en el repositorio:
+
+```bash
+cd AplicacionWebVersionada
+dotnet user-secrets set "AdminInicial:Email" "admin@ejemplo.com"
+dotnet user-secrets set "AdminInicial:Password" "<una contraseña segura>"
+```
+
+Al arrancar, la aplicación crea esa cuenta, o la promueve si ya existe, con el rol `Admin`. En producción se usan las variables de entorno `AdminInicial__Email` y `AdminInicial__Password`.
+
+### Migraciones
+
+```bash
+dotnet tool restore
+dotnet ef migrations add <Nombre> --project AplicacionWebVersionada --output-dir Data/Migrations
+```
 
 > En Windows, si `git clone` falla con *Filename too long*, ejecuta antes `git config --global core.longpaths true`.
-
-## Estructura
-
-```
-AplicacionWebVersionada/
-├── Controllers/     Controladores MVC
-├── Models/          Modelos de vista
-├── Views/           Vistas Razor y layout compartido
-├── wwwroot/         Archivos estáticos (CSS, JS, librerías)
-└── Program.cs       Configuración de servicios y del pipeline HTTP
-```
-
-## Calidad del código
-
-- Los avisos del compilador se tratan como errores (`TreatWarningsAsErrors`).
-- Las reglas de estilo de `.editorconfig` se verifican durante el build.
-- Todos los miembros públicos tienen comentarios de documentación XML.
 
 ## Hoja de ruta
 
 - [x] **Fase 0:** limpieza de la plantilla, migración a .NET 10, reglas de estilo y README
-- [ ] **Fase 1:** funcionalidad propia (dominio, Entity Framework Core, autenticación)
+- [x] **Fase 1:** documentos con historial de versiones, comparación y restauración, autenticación con Identity
 - [ ] **Fase 2:** pruebas unitarias y de integración con xUnit
 - [ ] **Fase 3:** versionado semántico, CHANGELOG y CI/CD con GitHub Actions
 - [ ] **Fase 4:** Docker, despliegue y demo en línea

@@ -29,3 +29,49 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+/* Contenido de los documentos: respeta saltos de línea y espacios. */
+.contenido-documento {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.95rem;
+}
+
+/* Vista de comparación de versiones, al estilo de git diff. */
+.diff {
+  font-family: var(--bs-font-monospace);
+  font-size: 0.875rem;
+  overflow-x: auto;
+}
+
+.diff-linea {
+  display: grid;
+  grid-template-columns: 3.5rem 3.5rem 1.5rem 1fr;
+  min-height: 1.5em;
+}
+
+.diff-num {
+  color: var(--bs-secondary-color);
+  text-align: right;
+  padding-right: 0.5rem;
+  user-select: none;
+  border-right: 1px solid var(--bs-border-color);
+}
+
+.diff-simbolo {
+  text-align: center;
+  user-select: none;
+}
+
+.diff-texto {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.diff-agregada {
+  background-color: #e6ffec;
+}
+
+.diff-eliminada {
+  background-color: #ffebe9;
+}

@@ -1,0 +1,21 @@
+@model Documento
+@{
+    ViewData["Title"] = Model.Titulo;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+    <div>
+        <h1 class="h3 mb-1">@Model.Titulo</h1>
+        <p class="text-muted mb-0">
+            <span class="badge text-bg-secondary">v@(Model.NumeroVersion)</span>
+            Modificado el <partial name="_Fecha" model="Model.FechaModificacion" />
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Editar" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
+        <a asp-action="Historial" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Historial</a>
+        <a asp-action="Eliminar" asp-route-id="@Model.Id" class="btn btn-outline-danger">Eliminar</a>
+    </div>
+</div>
+<hr />
+<div class="contenido-documento">@Model.Contenido</div>
+<p class="mt-4"><a asp-action="Index">&larr; Volver a los documentos</a></p>

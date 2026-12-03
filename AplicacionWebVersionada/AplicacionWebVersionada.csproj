@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
 
     <!-- Versión de la aplicación (SemVer). Se actualiza en cada release. -->
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
 
     <!-- Calidad: los avisos del compilador y de los analizadores rompen el build. -->
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
@@ -15,6 +15,16 @@
 
     <!-- Genera el XML de documentación y exige comentarios en los miembros públicos. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <UserSecretsId>fc4391e5-16fb-4521-855d-c7483f5d6f87</UserSecretsId>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
+  </ItemGroup>
 
 </Project>

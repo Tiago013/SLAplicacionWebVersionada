@@ -1,0 +1,14 @@
+@model DocumentoFormularioViewModel
+@{
+    ViewData["Title"] = "Nuevo documento";
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form asp-action="Crear" method="post">
+    <partial name="_Formulario" model="Model" />
+    <button type="submit" class="btn btn-primary">Crear documento</button>
+    <a asp-action="Index" class="btn btn-link">Cancelar</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

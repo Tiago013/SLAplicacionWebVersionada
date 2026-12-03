@@ -1,15 +1,35 @@
-﻿@{
+@{
     ViewData["Title"] = "Inicio";
 }
 
-<div class="text-center">
+<div class="text-center py-4">
     <h1 class="display-5">Aplicación Web Versionada</h1>
-    <p class="lead">
-        Aplicación web con ASP.NET Core MVC desarrollada con un flujo de trabajo profesional:
-        control de versiones con Git, versionado semántico, pruebas automatizadas e integración continua.
+    <p class="lead mx-auto" style="max-width: 42rem;">
+        Escribe documentos y guarda cada cambio como una versión. Consulta el historial,
+        compara dos versiones línea a línea y restaura cualquiera de ellas sin perder nada.
     </p>
-    <p class="text-muted">
-        Proyecto en desarrollo. Consulta el <a href="https://github.com/Tiago013/SLAplicacionWebVersionada">repositorio en GitHub</a>
-        para ver el estado actual y la hoja de ruta.
-    </p>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a asp-controller="Documentos" asp-action="Index" class="btn btn-primary btn-lg">Ir a mis documentos</a>
+    }
+    else
+    {
+        <a asp-controller="Cuenta" asp-action="Registro" class="btn btn-primary btn-lg">Crear cuenta</a>
+        <a asp-controller="Cuenta" asp-action="Login" class="btn btn-outline-secondary btn-lg">Iniciar sesión</a>
+    }
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-md-4">
+        <h2 class="h5">Historial completo</h2>
+        <p class="text-muted">Cada guardado crea una versión con su autor, fecha y comentario, como un commit.</p>
+    </div>
+    <div class="col-md-4">
+        <h2 class="h5">Comparación de versiones</h2>
+        <p class="text-muted">Mira qué líneas se agregaron o eliminaron entre dos versiones cualesquiera.</p>
+    </div>
+    <div class="col-md-4">
+        <h2 class="h5">Restauración segura</h2>
+        <p class="text-muted">Restaurar una versión crea una nueva: el historial nunca se reescribe.</p>
+    </div>
 </div>
