@@ -1,3 +1,4 @@
+@inject Microsoft.Extensions.Options.IOptions<AplicacionWebVersionada.Data.DemoOpciones> Demo
 @{
     ViewData["Title"] = "Inicio";
 }
@@ -16,6 +17,12 @@
     {
         <a asp-controller="Cuenta" asp-action="Registro" class="btn btn-primary btn-lg">Crear cuenta</a>
         <a asp-controller="Cuenta" asp-action="Login" class="btn btn-outline-secondary btn-lg">Iniciar sesión</a>
+        @if (Demo.Value.Habilitada)
+        {
+            <form asp-controller="Cuenta" asp-action="Demo" method="post" class="mt-3">
+                <button type="submit" class="btn btn-link">o pruébala sin registrarte con la cuenta demo</button>
+            </form>
+        }
     }
 </div>
 
