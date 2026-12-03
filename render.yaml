@@ -1,0 +1,18 @@
+# Blueprint de Render (https://render.com/docs/blueprint-spec).
+# En Render: New → Blueprint → elige este repositorio. Se crea el servicio web a partir del Dockerfile.
+services:
+  - type: web
+    name: aplicacion-web-versionada
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /salud
+    # Se vuelve a desplegar en cada cambio de master, solo si el CI pasa.
+    branch: master
+    autoDeployTrigger: checksPass
+    envVars:
+      # Cuenta de demostración con documentos de ejemplo, sin contraseña.
+      - key: Demo__Habilitada
+        value: "true"
+      # El plan gratuito no tiene disco persistente: la base SQLite se reinicia en cada despliegue
+      # o reinicio, y la demo vuelve a crear sus documentos de ejemplo al arrancar.
