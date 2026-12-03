@@ -51,4 +51,17 @@ public class HomeController : Controller
 
         return View(new ErrorViewModel { RequestId = requestId });
     }
+
+    /// <summary>
+    /// Página para respuestas de error sin contenido (por ejemplo, 404), mostrada por
+    /// <c>UseStatusCodePagesWithReExecute</c>.
+    /// </summary>
+    /// <param name="codigo">Código de estado HTTP.</param>
+    /// <returns>La vista <c>Home/Estado</c> con el código recibido.</returns>
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Estado(int codigo)
+    {
+        Response.StatusCode = codigo;
+        return View(codigo);
+    }
 }
