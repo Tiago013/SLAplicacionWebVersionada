@@ -1,0 +1,19 @@
+@model DocumentoFormularioViewModel
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<input type="hidden" asp-for="VersionBase" />
+<div class="mb-3">
+    <label asp-for="Titulo" class="form-label"></label>
+    <input asp-for="Titulo" class="form-control" autofocus />
+    <span asp-validation-for="Titulo" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Contenido" class="form-label"></label>
+    <textarea asp-for="Contenido" class="form-control font-monospace" rows="16"></textarea>
+    <span asp-validation-for="Contenido" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="ComentarioCambio" class="form-label"></label>
+    <input asp-for="ComentarioCambio" class="form-control" placeholder="Ej.: Corrijo la introducción" aria-describedby="ayudaComentario" />
+    <div id="ayudaComentario" class="form-text">Opcional. Aparece en el historial, como el mensaje de un commit.</div>
+    <span asp-validation-for="ComentarioCambio" class="text-danger"></span>
+</div>

@@ -1,0 +1,33 @@
+@model VersionViewModel
+@{
+    ViewData["Title"] = $"{Model.Version.Titulo} (v{Model.Version.Numero})";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+    <div>
+        <h1 class="h3 mb-1">@Model.Version.Titulo</h1>
+        <p class="text-muted mb-0">
+            <span class="badge text-bg-secondary">v@(Model.Version.Numero)</span>
+            @Model.Version.Autor?.UserName · <partial name="_Fecha" model="Model.Version.Fecha" />
+            @if (Model.Version.RestauradaDesde is int origen)
+            {
+                <span>· restaurada desde v@(origen)</span>
+            }
+        </p>
+        @if (Model.Version.ComentarioCambio is string comentario)
+        {
+            <p class="mb-0 fst-italic">@comentario</p>
+        }
+    </div>
+    @if (Model.Version.Numero != Model.Documento.NumeroVersion)
+    {
+        <div class="d-flex gap-2">
+            <a asp-action="Comparar" asp-route-id="@Model.Documento.Id" asp-route-desde="@Model.Version.Numero" asp-route-hasta="@Model.Documento.NumeroVersion" class="btn btn-outline-secondary">Comparar con la actual</a>
+            <form asp-action="Restaurar" asp-route-id="@Model.Documento.Id" asp-route-numero="@Model.Version.Numero" method="post">
+                <button type="submit" class="btn btn-warning">Restaurar esta versión</button>
+            </form>
+        </div>
+    }
+</div>
+<hr />
+<div class="contenido-documento">@Model.Version.Contenido</div>
+<p class="mt-4"><a asp-action="Historial" asp-route-id="@Model.Documento.Id">&larr; Volver al historial</a></p>

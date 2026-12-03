@@ -1,0 +1,41 @@
+@model ComparacionViewModel
+@{
+    ViewData["Title"] = $"Cambios de v{Model.Anterior.Numero} a v{Model.Nueva.Numero}";
+}
+<h1 class="h3 mb-1">@ViewData["Title"]</h1>
+<p class="text-muted">
+    <a asp-action="Detalles" asp-route-id="@Model.Documento.Id">@Model.Documento.Titulo</a> ·
+    <span class="text-success">+@Model.Agregadas</span>
+    <span class="text-danger">&minus;@Model.Eliminadas</span> líneas
+</p>
+
+@if (Model.TituloCambio)
+{
+    <p>
+        Título: <del class="text-danger">@Model.Anterior.Titulo</del> &rarr; <ins class="text-success">@Model.Nueva.Titulo</ins>
+    </p>
+}
+
+@if (Model.Agregadas == 0 && Model.Eliminadas == 0)
+{
+    <p class="alert alert-info">El contenido es idéntico en las dos versiones.</p>
+}
+
+<div class="diff border rounded" role="table" aria-label="Diferencias línea a línea">
+    @foreach (var linea in Model.Lineas)
+    {
+        var (clase, simbolo, descripcion) = linea.Tipo switch
+        {
+            TipoLinea.Agregada => ("diff-agregada", "+", "agregada"),
+            TipoLinea.Eliminada => ("diff-eliminada", "-", "eliminada"),
+            _ => ("", " ", "sin cambios"),
+        };
+        <div class="diff-linea @clase" role="row">
+            <span class="diff-num" role="cell">@linea.NumeroAnterior</span>
+            <span class="diff-num" role="cell">@linea.NumeroNuevo</span>
+            <span class="diff-simbolo" role="cell" aria-label="@descripcion">@simbolo</span>
+            <span class="diff-texto" role="cell">@linea.Texto</span>
+        </div>
+    }
+</div>
+<p class="mt-4"><a asp-action="Historial" asp-route-id="@Model.Documento.Id">&larr; Volver al historial</a></p>
