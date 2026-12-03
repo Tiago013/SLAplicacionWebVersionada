@@ -6,6 +6,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [1.0.1] - 2026-12-02
+
 ### Seguridad
 
 - Las cookies de antifalsificación (CSRF) y de mensajes temporales también llevan la marca `Secure` cuando la petición llega por HTTPS, como ya hacía la cookie de sesión.
@@ -86,7 +88,8 @@ Primera versión estable: la aplicación está lista para desplegarse y mostrars
 
 - README con instrucciones de ejecución y hoja de ruta.
 
-[Sin publicar]: https://github.com/Tiago013/SLAplicacionWebVersionada/compare/v1.0.0...HEAD
+[Sin publicar]: https://github.com/Tiago013/SLAplicacionWebVersionada/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/Tiago013/SLAplicacionWebVersionada/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Tiago013/SLAplicacionWebVersionada/compare/v0.4.0...v1.0.0
 [0.4.0]: https://github.com/Tiago013/SLAplicacionWebVersionada/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Tiago013/SLAplicacionWebVersionada/compare/v0.2.0...v0.3.0

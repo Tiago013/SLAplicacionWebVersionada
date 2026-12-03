@@ -10,7 +10,7 @@ Gestor de documentos con **historial de versiones**, hecho con **ASP.NET Core MV
 > **Demo en línea: [aplicacion-web-versionada.onrender.com](https://aplicacion-web-versionada.onrender.com)**. Entra con el botón **«Probar con la cuenta demo»**, sin registrarte.
 > Está en el plan gratuito de Render: si nadie la ha usado en un rato, la primera carga tarda alrededor de un minuto mientras el servidor arranca.
 >
-> **Versión actual:** `v1.0.0`. Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md).
+> **Versión actual:** `v1.0.1`. Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md).
 
 ![Comparación de dos versiones de un documento](docs/capturas/comparacion.png)
 
