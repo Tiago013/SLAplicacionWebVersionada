@@ -6,7 +6,28 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
-## [0.4.0] - 2026-12-03
+## [1.0.0] - 2026-12-02
+
+Primera versión estable: la aplicación está lista para desplegarse y mostrarse.
+
+### Añadido
+
+- Imagen Docker multi-etapa: usuario sin privilegios, puerto 8080, base SQLite y claves de Data Protection en un volumen (`/app/data`).
+- `docker-compose.yml` para ejecutar la aplicación en local con un solo comando.
+- Endpoint de salud `/salud`, que comprueba la conexión con la base de datos.
+- Modo demo (`Demo__Habilitada=true`): botón «Probar con la cuenta demo», que entra sin contraseña en una cuenta con documentos de ejemplo y su historial.
+- Blueprint de Render (`render.yaml`) para desplegar con el plan gratuito, con redespliegue cuando el CI pasa.
+- La release publica la imagen en GitHub Container Registry (`ghcr.io/tiago013/slaplicacionwebversionada`).
+- El CI construye la imagen y comprueba que el contenedor responde en `/salud`.
+- Licencia MIT y capturas de pantalla en el README.
+
+### Cambiado
+
+- Dentro de un contenedor no se redirige a HTTPS: lo termina la plataforma o el proxy, y la app respeta `X-Forwarded-Proto`.
+- Las consultas SQL de EF Core ya no se registran a nivel Information.
+- `actions/upload-artifact` actualizado a v6 (Node.js 24).
+
+## [0.4.0] - 2026-12-02
 
 ### Añadido
 
@@ -57,7 +78,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 - README con instrucciones de ejecución y hoja de ruta.
 
-[Sin publicar]: https://github.com/Tiago013/SLAplicacionWebVersionada/compare/v0.4.0...HEAD
+[Sin publicar]: https://github.com/Tiago013/SLAplicacionWebVersionada/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Tiago013/SLAplicacionWebVersionada/compare/v0.4.0...v1.0.0
 [0.4.0]: https://github.com/Tiago013/SLAplicacionWebVersionada/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Tiago013/SLAplicacionWebVersionada/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Tiago013/SLAplicacionWebVersionada/compare/v0.1.0...v0.2.0
