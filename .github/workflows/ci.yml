@@ -54,8 +54,34 @@ jobs:
 
       - name: Guardar informe de cobertura
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: cobertura
           path: TestResults/cobertura.xml
           if-no-files-found: ignore
+
+  docker:
+    name: Imagen Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@v5
+
+      - name: Construir la imagen
+        run: docker build --tag aplicacion-web-versionada:ci .
+
+      - name: Arrancar el contenedor y comprobar /salud
+        run: |
+          docker run --detach --name app --publish 8080:8080 aplicacion-web-versionada:ci
+          for intento in $(seq 1 30); do
+            if curl --silent --fail http://localhost:8080/salud; then
+              echo " -> la aplicación responde"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::La aplicación no respondió en /salud."
+          docker logs app
+          exit 1

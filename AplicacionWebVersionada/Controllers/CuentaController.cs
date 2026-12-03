@@ -1,7 +1,9 @@
+using AplicacionWebVersionada.Data;
 using AplicacionWebVersionada.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 
 namespace AplicacionWebVersionada.Controllers;
 
@@ -10,7 +12,8 @@ namespace AplicacionWebVersionada.Controllers;
 /// </summary>
 /// <param name="usuarios">Gestor de usuarios de Identity.</param>
 /// <param name="sesion">Gestor de inicio de sesión de Identity.</param>
-public class CuentaController(UserManager<IdentityUser> usuarios, SignInManager<IdentityUser> sesion) : Controller
+/// <param name="demo">Opciones del modo demo.</param>
+public class CuentaController(UserManager<IdentityUser> usuarios, SignInManager<IdentityUser> sesion, IOptions<DemoOpciones> demo) : Controller
 {
     /// <summary>Muestra el formulario de inicio de sesión.</summary>
     /// <param name="returnUrl">Página a la que volver después de iniciar sesión.</param>
@@ -48,6 +51,30 @@ public class CuentaController(UserManager<IdentityUser> usuarios, SignInManager<
             ? "La cuenta está bloqueada temporalmente por demasiados intentos fallidos. Inténtalo más tarde."
             : "El correo o la contraseña no son correctos.");
         return View(modelo);
+    }
+
+    /// <summary>
+    /// Inicia sesión en la cuenta de demostración, sin contraseña. Solo existe si el modo demo está activado.
+    /// </summary>
+    /// <returns>Una redirección a los documentos de la demo, o 404 si el modo demo está desactivado.</returns>
+    [HttpPost]
+    [AllowAnonymous]
+    public async Task<IActionResult> Demo()
+    {
+        if (!demo.Value.Habilitada)
+        {
+            return NotFound();
+        }
+
+        var usuario = await usuarios.FindByEmailAsync(demo.Value.Email);
+        if (usuario is null)
+        {
+            return NotFound();
+        }
+
+        await sesion.SignInAsync(usuario, isPersistent: false);
+        TempData["Mensaje"] = "Estás en la cuenta de demostración. Prueba a editar un documento y a comparar sus versiones.";
+        return RedirectToAction(nameof(DocumentosController.Index), "Documentos");
     }
 
     /// <summary>Muestra el formulario de registro.</summary>

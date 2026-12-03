@@ -1,5 +1,6 @@
 using AplicacionWebVersionada.Data;
 using AplicacionWebVersionada.Services;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -31,6 +32,23 @@ builder.Services.ConfigureApplicationCookie(opciones =>
     opciones.AccessDeniedPath = "/Cuenta/AccesoDenegado";
 });
 
+// Claves de Data Protection (cifran las cookies de sesión y los tokens CSRF). En un contenedor se guardan
+// en el volumen de datos para que las sesiones sobrevivan a un reinicio; si no se configura, ASP.NET Core
+// usa su ubicación por defecto.
+var rutaClaves = builder.Configuration["DataProtection:RutaClaves"];
+if (!string.IsNullOrWhiteSpace(rutaClaves))
+{
+    builder.Services.AddDataProtection()
+        .SetApplicationName("AplicacionWebVersionada")
+        .PersistKeysToFileSystem(new DirectoryInfo(rutaClaves));
+}
+
+// Comprobación de salud para la plataforma de despliegue: responde 200 si la base de datos está accesible.
+builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("base-de-datos");
+
+// Modo demo: cuenta de ejemplo con documentos para quien visite la aplicación desplegada.
+builder.Services.Configure<DemoOpciones>(builder.Configuration.GetSection(DemoOpciones.Seccion));
+
 // Servicios de la aplicación
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IComparadorTextos, ComparadorTextos>();
@@ -51,13 +69,20 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseStatusCodePagesWithReExecute("/Home/Estado", "?codigo={0}");
-app.UseHttpsRedirection();
+// En un contenedor, el HTTPS lo termina la plataforma o el proxy (que avisa con X-Forwarded-Proto) y la app
+// solo escucha HTTP; las imágenes oficiales de .NET definen DOTNET_RUNNING_IN_CONTAINER=true.
+if (!builder.Configuration.GetValue<bool>("DOTNET_RUNNING_IN_CONTAINER"))
+{
+    app.UseHttpsRedirection();
+}
+
 app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+app.MapHealthChecks("/salud");
 
 app.MapControllerRoute(
     name: "default",

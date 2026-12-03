@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace AplicacionWebVersionada.Data;
 
@@ -11,7 +12,8 @@ public static class Roles
 }
 
 /// <summary>
-/// Prepara la base de datos al arrancar: aplica las migraciones pendientes, crea los roles
+/// Prepara la base de datos al arrancar: aplica las migraciones pendientes, crea los roles,
+/// los datos de la demo si está activada
 /// y, si está configurado, crea el primer administrador.
 /// </summary>
 public static partial class DbInicializador
@@ -35,6 +37,16 @@ public static partial class DbInicializador
         if (!await roles.RoleExistsAsync(Roles.Admin))
         {
             await roles.CreateAsync(new IdentityRole(Roles.Admin));
+        }
+
+        var demo = proveedor.GetRequiredService<IOptions<DemoOpciones>>().Value;
+        if (demo.Habilitada)
+        {
+            await DatosDemo.CrearAsync(
+                proveedor.GetRequiredService<AppDbContext>(),
+                proveedor.GetRequiredService<UserManager<IdentityUser>>(),
+                demo,
+                proveedor.GetRequiredService<TimeProvider>());
         }
 
         var configuracion = proveedor.GetRequiredService<IConfiguration>();

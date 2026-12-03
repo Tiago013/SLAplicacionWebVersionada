@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  packages: write
 
 env:
   DOTNET_NOLOGO: true
@@ -63,6 +64,20 @@ jobs:
           dotnet publish AplicacionWebVersionada/AplicacionWebVersionada.csproj \
             --configuration Release --no-restore --output publicacion
           cd publicacion && zip -qr "../AplicacionWebVersionada-v${{ steps.version.outputs.version }}.zip" .
+
+      - name: Publicar la imagen Docker en GitHub Container Registry
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          imagen="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "${{ github.token }}" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
+          docker build . \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --tag "$imagen:$VERSION" --tag "$imagen:latest"
+          docker push "$imagen:$VERSION"
+          docker push "$imagen:latest"
+          echo "Imagen publicada: \`$imagen:$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Crear la release en GitHub
         env:

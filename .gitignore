@@ -365,3 +365,6 @@ FodyWeavers.xsd
 *.db
 *.db-shm
 *.db-wal
+
+# Variables locales de docker compose (pueden contener contraseñas)
+.env
