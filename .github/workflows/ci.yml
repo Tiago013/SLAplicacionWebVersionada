@@ -25,7 +25,7 @@ jobs:
 
     steps:
       - name: Obtener el código
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Instalar .NET (versión de global.json)
         uses: actions/setup-dotnet@v6
@@ -67,7 +67,7 @@ jobs:
 
     steps:
       - name: Obtener el código
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Construir la imagen
         run: docker build --tag aplicacion-web-versionada:ci .
